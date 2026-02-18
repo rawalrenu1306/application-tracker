@@ -1,0 +1,91 @@
+<!-- app/templates/register.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/internin/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/internin/favicon-16x16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/internin/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='images/internin/site.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='images/internin/favicon.ico') }}">
+</head>
+<body>
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">
+            <div class="flash-content">
+              <i class="flash-icon fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' or category == 'danger' %}fa-exclamation-circle{% elif category == 'info' %}fa-info-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-bell{% endif %}"></i>
+              <span class="flash-text">{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.parentElement.remove()">&times;</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="container">
+    <div class="tabs-container">
+      <div class="tab" data-tab="login" onclick="switchTab('login')">Login</div>
+      <div class="tab active" data-tab="register" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <div class="form-container">
+      <!--Login-->
+      <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" class="active">
+        <h2>Login</h2>
+        <label>Email/Username:</label>
+        <input type="input" name="email" placeholder="intern@jobs.com/intern007" required><br>
+        <label>Password:</label>
+        <input type="password" name="password" placeholder="p@55w0rd" required><br><br>
+        <button type="submit">Login</button>
+        <div class="forgot-password-link">
+            <a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a>
+        </div>
+      </form>
+
+      <!--Register-->
+      <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+        <h2>Sign Up!</h2>
+
+        <div class="name-container">
+          <div><label>First Name:</label>
+          <input type="text" name="First Name" required title="Enter your first name" placeholder="Segun"><br><br></div>
+
+          <div>
+            <label>Last Name:</label>
+          <input type="text" name="Last Name" required title="Enter your last name" placeholder="Chibuzor"><br><br>
+          </div>
+        </div>
+
+        <label>Username:</label>
+        <input type="text" name="username" required title="Enter your username" placeholder="Username"><br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email" required title="Enter your email address" placeholder="Email address"><br><br>
+
+        <label>Password:</label>
+        <input type="password" name="password" id="password" required placeholder="Password" title="Please use a combination of Capital and Lowercase letters, numbers, and symbols. Length cannot be less than 6 characters! else User creation will fail"><br><br>
+        <div id="password-requirements" class="password-requirements">
+            <div class="requirement invalid" id="length">At least 6 characters</div>
+            <div class="requirement invalid" id="uppercase">One uppercase letter</div>
+            <div class="requirement invalid" id="lowercase">One lowercase letter</div>
+            <div class="requirement invalid" id="number">One number</div>
+            <div class="requirement invalid" id="symbol">One symbol</div>
+        </div><br>
+        <button type="submit">Register</button>
+    </form>
+    </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+</body>
+</html>

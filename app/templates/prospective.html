@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+{% block title %}Limited Profile | InternIn{% endblock %}
+{%block extra_css%}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/acquaintance.css') }}">
+{%endblock%}
+
+{% block content %}
+<div class="acquaintance-wrapper">
+  <a href="{{ url_for('friends.search_users') }}" class="back-button">
+    <i class="fa-solid fa-arrow-left"></i>
+    Back to Portal
+    </a>	
+  <div class="limited-profile-card">
+  
+    <!-- Left: Avatar -->
+    <div class="avatar-section">
+      {% if user.get_profile_picture_url() %}
+        <div class="profile-avatar">
+          <img src="{{ user.get_profile_picture_url() }}" alt="Profile Picture" style="max-width: 100px; max-height: 100px; border-radius: 50%; object-fit: cover;">
+        </div>
+      {% else %}
+        <div class="profile-avatar">
+          <img src="{{ url_for('static', filename='images/profile.png') }}" alt="Default Profile Picture" style="max-width: 100px; max-height: 100px; border-radius: 50%; object-fit: cover;">
+        </div>
+      {% endif %}
+    </div>
+    <!-- Right: Info Column -->
+    <div class="user-info">
+      <div class="user-header">
+        <h2>{{user.firstName}} {{user.lastName}}</h2>
+        <p class="user-details">Class of {{user.year}} <strong>@</strong> {{user.school}} <i><strong>studying</strong></i> {{user.major}}</p>
+        <div class="bio-panel">
+          <p class="bio-label">Bio</p>
+          <div class="bio-content">{{ user.bio or 'No bio provided.' }}</div>
+        </div>
+        <p class="friendship-status">
+          {% if current_user.has_sent_request_to(user) %}
+            Friend request sent
+          {% elif current_user.has_pending_request_from(user) %}
+            {{ user.firstName }} sent you a friend request
+          {% else %}
+            You're not yet friends
+          {% endif %}
+        </p>
+
+        <!-- ✅ Friend Buttons placed directly under status -->
+        <div class="button-container">
+          {% if not current_user.has_sent_request_to(user) and not current_user.has_pending_request_from(user) %}
+            <form action="{{ url_for('friends.addFriend') }}" method="POST" style="display: inline;">
+              <input type="hidden" name="user_id" value="{{ user.id }}">
+              <button type="submit" class="action-btn add-friend-btn">
+                <i class="fa-solid fa-user-plus"></i>
+                <span class="btn-text">Add Friend</span>
+              </button>
+            </form>
+          {% endif %}
+
+          {% if current_user.has_pending_request_from(user) %}
+            <a href="{{ url_for('friends.acceptFriendRequest', user_id=user.id) }}" class="action-btn accept-friend-btn">
+              <i class="fa-solid fa-user-check"></i>
+              <span class="btn-text">Accept Friend Request</span>
+            </a>
+            <a href="{{ url_for('friends.declineFriendRequest', user_id=user.id) }}" class="action-btn decline-friend-btn">
+              <i class="fa-solid fa-user-xmark"></i>
+              <span class="btn-text">Decline Request</span>
+            </a>
+          {% endif %}
+
+          {% if current_user.has_sent_request_to(user) %}
+            <form action="{{ url_for('friends.cancelRequest') }}" method="POST" style="display: inline;">
+              <input type="hidden" name="user_id" value="{{ user.id }}">
+              <button type="submit" class="action-btn cancel-request-btn">
+                <i class="fa-solid fa-user-minus"></i>
+                <span class="btn-text">Cancel Request</span>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mutual-friends-section">
+        <h3>Mutual Friends</h3>
+        <div class="mutual-friends">
+          {% set mutual_friends = mutual_friends | list %}
+          {% if mutual_friends|length == 0 %}
+            <span class="no-mutuals">No mutual friends</span>
+          {% else %}
+            {% for mutual in mutual_friends[:6] %}
+              <div title="{{ mutual.firstName }} {{ mutual.lastName }}" class="friend-avatar">{{ mutual | initials }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+      <p class="info-message">
+        <i class="fa-solid fa-info-circle"></i>
+        Add {{user.firstName}} as a friend to view their internship applications
+      </p>
+    </div>
+  </div>
+</div>
+<script src="{{url_for('static', filename='js/acquaintance.js')}}"></script>
+{% endblock %}

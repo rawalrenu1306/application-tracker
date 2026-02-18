@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Application for {{ internship.job_name }}</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/application-details.css') }}">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/internin/favicon-32x32.png') }}">
+	<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/internin/favicon-16x16.png') }}">
+	<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/internin/apple-touch-icon.png') }}">
+	<link rel="manifest" href="{{ url_for('static', filename='images/internin/site.webmanifest') }}">
+	<link rel="icon" href="{{ url_for('static', filename='images/internin/favicon.ico') }}">
+</head>
+<body>
+	<nav class="details-nav">
+		<div class="back" onclick="javascript:history.back()" id="application-back">
+			<i class="fa-solid fa-arrow-left"></i>
+			<p>Back</p>
+		</div>
+		<h1>{{ internship.job_name }}</h1>
+			<div class="actions">
+				<div class="edit" title="Edit Application">
+				<a title="Edit Application" href="{{ url_for('applications.edit_application', internship_id=internship.id) }}">
+					<i class="fa-solid fa-pen-to-square"></i><span hidden>i</span>
+				</a>
+			</div>
+			<div class="delete" title="Delete Application">
+				<button type="button" data-internship-id="{{ internship.id }}" id="delete" title="Delete Application"><i class="fa-solid fa-trash"></i><span hidden>i</span></button>
+			</div>
+		</div>
+	</nav>
+	<section class="details-card">
+		<!-- Header with status -->
+		<div class="details-header">
+			<div class="status-badge" style="background-color: '{{ internship.get_status_color() or '#cccccc' }}';">
+				{%if internship.application_status == 'copied' %}
+				{{ internship.application_status }} <i>(Still Need to Apply Manually)</i>
+				{%else%}
+				{{ internship.application_status }}
+				{% endif %}
+			</div>
+		</div>
+		
+		<!-- 2-column grid for basic details -->
+		<div class="details-grid">
+			<p><i class="fa-solid fa-building"></i> <strong> Company:</strong> {{ internship.company_name }}</p>
+			{% if internship.location %}
+			<p><i class="fa-solid fa-location-dot"></i> <strong> Location:</strong> {{ internship.location }}</p>
+			{%endif%}
+			{% if internship.position %}
+			<p> <i class="fa-solid fa-helmet-safety"></i><strong> Role:</strong> {{ internship.position }}</p>
+			{%endif%}
+			{% if internship.job_type %}
+			<p><i class="fa-solid fa-briefcase"></i> <strong> Work Type:</strong> {{ internship.job_type.title() }}</p>
+			{%endif%}
+			<p><i class="fa-solid fa-calendar-days"></i> Date Applied: {{ internship.applied_date.strftime('%B %d, %Y') }}</p>
+			{% if internship.deadline_date%}
+			<p><strong class="delete-indicator"><i class="fa-solid fa-triangle-exclamation"></i> Deadline:</strong> {{ internship.deadline_date.strftime('%B %d, %Y') }}</p>
+			{%endif%}
+			{% if internship.next_action %}
+				<p><strong>Next Action:</strong> {{ internship.get_next_action_display() }}</p>
+			{%endif%}
+		</div>
+		
+		{% if internship.application_description %}
+		<div class="description-section">
+			<button class="description-btn" onclick="showDescription()" title="View Job Description">
+				<i class="fa-solid fa-info-circle"></i>
+				View Job Description
+			</button>
+		</div>
+		{% endif %}
+		
+		<!-- Single column for notes, contacts, and link -->
+		<div class="details-single">
+			<div class="notes">
+				<h4><i class="fa-solid fa-note-sticky"></i>Notes:</h4>
+			<div class="notes-content" onclick="editNotes()" id="notes-content" title="Edit Notes">
+				{% if internship.notes %}
+					<div id="internship-notes" class="notes-text">{{ internship.notes | nl2br | safe }}</div>
+				{%else%}
+					<p class="no-notes">No Notes. Click to add notes.</p>
+				{%endif%}
+			</div>
+				<form action="{{ url_for('applications.editNotes', internship_id=internship.id) }}" method="POST" id="notes-form" style="display: none;">
+					<label for="notes">Edit Notes:</label>
+					<textarea name="notes" id="notes" class="notes-content">{{ internship.notes or ''}}</textarea>
+					<div class="action-buttons">
+						<button type="button" id="forget">Cancel</button>
+						<button type="submit" id="update">Update</button>
+					</div>
+				</form>
+			</div>
+			<div class="contacts">
+				<p>Contacts:</p>
+				{% if internship.parsed_contacts %}
+					<p style="color: #666; font-size: 0.9rem;">Found {{ internship.parsed_contacts|length }} contact(s)</p>
+					<div class="contact-grid">
+						{% for contact in internship.parsed_contacts %}
+							<div class="contact-card">
+								<div class="contact-header">
+									<h3>{{ contact.name or "No Name" }}</h3>
+									{% if contact.position and contact.position != "Not Assigned" %}
+										<p class="contact-position">{{ contact.position }}</p>
+									{% endif %}
+								</div>
+								
+								<div class="contact-info">
+									{% if contact.email and contact.email != "Not Assigned" %}
+										<p class="contact-detail">
+											<i class="fas fa-envelope"></i>
+											<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+										</p>
+									{% endif %}
+									
+									{% if contact.phone and contact.phone != "Not Assigned" %}
+										<p class="contact-detail">
+											<i class="fas fa-phone"></i>
+											<a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>
+										</p>
+									{% endif %}
+									
+									{% if contact.linkedin and contact.linkedin != "Not Assigned" %}
+										<p class="contact-detail">
+											<i class="fab fa-linkedin"></i>
+											<a href="{{ contact.linkedin if contact.linkedin.startswith('http') else 'https://' + contact.linkedin }}" 
+											target="_blank" 
+											rel="noopener noreferrer">
+												LinkedIn Profile
+											</a>
+										</p>
+									{% endif %}
+									
+									{% if contact.notes and contact.notes != "Not Assigned" %}
+										<p class="contact-detail">
+											<i class="fas fa-sticky-note"></i>
+											<span>{{ contact.notes }}</span>
+										</p>
+									{% endif %}
+								</div>
+							</div>
+						{% endfor %}
+					</div>
+				{% else %}
+					<p style="color: #666; font-style: italic;">No Contacts Available</p>
+				{% endif %}
+			</div>
+
+			<a href="{{ internship.application_link if internship.application_link.startswith('http') else 'https://' + internship.application_link }}" 
+			target="_blank" 
+			rel="noopener noreferrer">
+				Application
+				<i class="fa-solid fa-link"></i>
+			</a>
+		</div>
+	</section>
+
+	<div id="pop-up-back">
+		<div id="pop-up">
+			<i class="fa-solid fa-xmark" id="pop-up-cancel"></i>
+			<p id="pop-up-message">hey</p>
+			<div class="pop-up-buttons">
+				<button class="confirmation-buttons" id="yes">Yes</button>
+				<button class="confirmation-buttons" id="no">No</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Description Popup Modal -->
+	<div id="description-modal" class="modal-overlay">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3><i class="fa-solid fa-info-circle"></i> Job Description</h3>
+				<button class="modal-close" onclick="hideDescription()">&times;</button>
+			</div>
+			<div class="modal-body">
+				<div class="description-content">
+					{{ internship.application_description or 'No description available.' }}
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button class="modal-btn" onclick="hideDescription()">Close</button>
+			</div>
+		</div>
+	</div>
+	
+	<script src="{{ url_for('static', filename="js/application-details.js")}}"></script>
+</body>
+</html>

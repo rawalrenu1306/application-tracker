@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Profile - InternIn{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/internin/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/internin/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/internin/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='images/internin/site.webmanifest') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/internin/favicon.ico') }}">
+
+</head>
+<body>
+    <div class="profile-container">
+        <!-- Cover Image Section -->
+        <div class="cover-section">
+            <div class="cover-overlay"></div>
+            <div class="back-button">
+                <a href="javascript:void(0)" onclick="goBackToLastPage()" title="Go back to previous page">
+                    <i class="fas fa-arrow-left"></i>
+                </a> 
+            </div>
+            <div class="settings">
+                <a href="{{ url_for('settings.settings_page') }}" class="settings-link">
+                    <img src="{{ url_for('static', filename='images/settings.png') }}" alt="Settings Icon" class="settings-icon">
+                     <i class="settings-text">Settings</i>
+                </a>
+               
+            </div>
+        </div>
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-info">
+                <div class="profile-picture">
+                    {% if current_user.get_profile_picture_url() %}
+                        <img src="{{ current_user.get_profile_picture_url() }}" alt="Profile Picture" class="profile-img">
+                    {% else %}
+                        <div class="profile-initials">{{ current_user | initials }}</div>
+                    {% endif %}
+                </div>
+                <div class="profile-details">
+                    <h1 class="profile-name">{{ user.firstName }} {{ user.lastName }}</h1>
+                    <div class="school-info">
+                        <div id="school">School: {{ user.school }}</div>
+                        <div id="year">Class: {{ user.year }}</div>
+                        <div id="major">Major: {{ user.major }}</div>
+                    </div>
+                    <div class="social-links">
+                        {%if user.parsed_social_media %}
+                            {% for social_link in user.parsed_social_media %}
+                                <a href="{{ social_link.url }}" class="social-link" target="_blank" rel="noopener noreferrer">
+                                    <i class="{{ social_link.platform|social_icon }}"></i>
+                                     <span>{{ social_link.platform }}</span>
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            <p>No Social Media Added</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bio">
+            <h3>Bio:</h3>
+            <div class="bio-content">
+                {% if user.bio %}
+                <p>{{user.bio}}</p>
+                {%else%}
+                <p>Nothing To see Here...</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="left-column">
+                <!-- Activity Section -->
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-bell"></i>
+                        Notifications
+                        {% if notifications %}
+                        <a href="{{ url_for('friends.clear_all_notifications') }}" class="clear-all-btn" onclick="return confirm('Are you sure you want to clear all notifications?')">
+                            <i class="fas fa-trash"></i> Clear All
+                        </a>
+                        {% endif %}
+                    </h2>
+                    <div class="notifications-container">
+                        {% if notifications %}
+                            {% for notification in notifications %}
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="fas fa-{% if notification.type == 'success' %}check-circle{% elif notification.type == 'friend_request' %}user-plus{% elif notification.type == 'warning' %}exclamation-triangle{% elif notification.type == 'error' %}times-circle{% else %}info-circle{% endif %}"></i>
+                                </div>
+                                <div class="notification-content{% if notification.type == 'friend_request' %} clickable-notification{% endif %}" 
+                                     {% if notification.type == 'friend_request' %}
+                                     title="Click to view profile" 
+                                     onclick="window.location.href='{{ url_for('friends.friend_profile', username=notification.related_user.username) }}'"
+                                     style="cursor: pointer;"
+                                     {% endif %}>
+                                    <div class="notification-title">{{ notification.title }}</div>
+                                    <div class="notification-details">{{ notification.message }}</div>
+                                    <div class="notification-actions">
+                                        <a href="{{ url_for('friends.mark_notification_read', notification_id=notification.id) }}" class="notification-btn mark-read">
+                                            <i class="fas fa-check"></i> Mark Read
+                                        </a>
+                                        <a href="{{ url_for('friends.delete_notification', notification_id=notification.id) }}" class="notification-btn delete">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <div class="notification-title">No new notifications</div>
+                                <div class="notification-details">Check back later for updates</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-bell"></i>
+                        Friend Requests
+                    </h2>
+                    <div class="notifications-container">
+                        {%if pending %}
+                            {% for request in pending %}
+                            <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="notification-content" title="Click to View Profile" onclick="window.location.href='{{ url_for('friends.limited_profile', username=request.username)}}'">
+                                <div class="notification-title">{{ request.firstName }} {{request.lastName}} sent you a friend request!</div>
+                                <div class="notification-buttons">
+                                    <a href="{{ url_for('friends.acceptFriendRequest', user_id=request.id) }}" class="notification-btn accept">
+                                        <i class="fa-solid fa-check"></i> Accept
+                                    </a>
+                                    <a href="{{ url_for('friends.declineFriendRequest', user_id=request.id) }}" class="notification-btn decline">
+                                        <i class="fa-solid fa-times"></i> Decline
+                                    </a>
+                                    <a href="{{ url_for('friends.blockUser', user_id=request.id) }}" class="notification-btn block" onclick="return confirm('Are you sure you want to block {{ request.firstName }}? This will remove any friend requests and prevent future contact.')">
+                                        <i class="fa-solid fa-ban"></i> Block
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                            {%endfor%}
+                        {%else%}
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <div class="notification-title">No new friend requests</div>
+                                <div class="notification-details">Eventually =-]</div>
+                            </div>
+                        </div>
+                        {%endif%}
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <!-- Stats Section -->
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Application Stats
+                    </h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.total_applications if stats else current_user.internships|length }}</div>
+                            <div class="stat-label">Total Applications</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.interviews if stats else 0 }}</div>
+                            <div class="stat-label">Interviews</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.offers if stats else 0 }}</div>
+                            <div class="stat-label">Offers</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.response_rate if stats else '0%' }}</div>
+                            <div class="stat-label">Response Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set dynamic status colors
+        document.addEventListener('DOMContentLoaded', function() {
+            const statusElements = document.querySelectorAll('.activity-status[data-status-color]');
+            statusElements.forEach(element => {
+                const color = element.getAttribute('data-status-color');
+                if (color) {
+                    element.style.backgroundColor = color;
+                }
+            });
+        });
+
+        // Simple and reliable back button functionality  
+        function goBackToLastPage() {
+            // Check if there's a previous page in browser history
+            if (window.history.length > 1 && document.referrer) {
+                // Get the referrer URL and check if it's from our app
+                const referrer = new URL(document.referrer);
+                const currentHost = window.location.host;
+                
+                // If referrer is from our app, go back
+                if (referrer.host === currentHost) {
+                    window.history.back();
+                    return;
+                }
+            }
+            
+            // Fallback based on likely previous pages
+            window.location.href = '/home';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename="css/add_edit.css") }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/internin/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/internin/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/internin/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='images/internin/site.webmanifest') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/internin/favicon.ico') }}">
+</head>
+<body>
+	<header class="top-section">
+		<button id="back-btn">
+			<i class="fa-solid fa-arrow-left"></i><span>Back</span>
+		</button>
+
+		<h1>Edit Application</h1>
+	</header>
+
+	<main class="add-form">
+		<form method="POST" action="{{ url_for('applications.edit_application', internship_id=internship.id) }}" onsubmit="console.log('Form submitting!'); return true;">
+			  <div class="form-group">
+            <label for="app_name">Job Name: </label>
+            <input type="text" name="app_name" required placeholder="Future Workforce: Summer 2026" title="Name of Program" value="{{ internship.job_name }}">
+        </div>
+
+        <div class="form-group">
+            <label for="company">Company: </label>
+            <input name="company" required placeholder="McDonald's" title="Name of Company" value="{{ internship.company_name }}">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location: </label>
+            <input name="location" placeholder="Distrito National, Dominican Republic" title="Where is job located?" value="{{ internship.location or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role: </label>
+            <input type="text" name="role" placeholder="Accountant Intern" title="Enter the role or position" value="{{ internship.position or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="link">Link:</label>
+            <input type="text" name="link" title="Link to the Application" placeholder="https://jobs.friesinthebag.com" value="{{ internship.application_link or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="applied">Date Applied: </label>
+			<input type="date" name="applied" id="applied" placeholder="Select application date" title="Enter the date you applied" value="{{ internship.applied_date.strftime('%Y-%m-%d') if internship.applied_date else '' }}">
+        </div>
+
+		<div class="form-group">
+            <label for="deadline">Deadline: </label>
+			<input type="date" name="deadline" id="deadline" placeholder="Select deadline date" title="Enter the deadline date" value="{{ internship.deadline_date.strftime('%Y-%m-%d') if internship.deadline_date else '' }}">
+        </div>
+
+		<!-- Application Status Section -->
+		<div class="form-group">
+			<label for="application_status">Application Status:</label>
+			<select name="application_status" id="application_status" title="Current status of your application">
+				<option value="applied" {% if internship.application_status == 'applied' %}selected{% endif %}>Applied</option>
+				<option value="interview" {% if internship.application_status == 'interview' %}selected{% endif %}>Interview</option>
+				<option value="assessment" {% if internship.application_status == 'assessment' %}selected{% endif %}>Assessment</option>
+				<option value="waitlist" {% if internship.application_status == 'waitlist' %}selected{% endif %}>Waitlist</option>
+				<option value="rejected" {% if internship.application_status == 'rejected' %}selected{% endif %}>Rejected</option>
+				<option value="offered" {% if internship.application_status == 'offered' %}selected{% endif %}>Offered</option>
+				<option value="accepted" {% if internship.application_status == 'accepted' %}selected{% endif %}>Accepted</option>
+			</select>
+		</div>
+
+        <div class="form-group">
+            <label for="description">Job Description: </label>
+            <textarea name="description" placeholder="At Insufferable Inc, we are committed to defusing any and every situation..." title="What is the job about?">{{ internship.application_description or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Personal Notes:</label>
+            <textarea name="notes" placeholder="I used this resume template, they're looking for these skills, Email Ms. Dumebi..." title="Personal Notes">{{ internship.notes or '' }}</textarea>
+        </div>
+
+        <!-- Visibility and Job Type Section -->
+        <div class="form-group">
+            <label for="visibility">Visibility:</label>
+            <select name="visibility" id="visibility" title="Who can see this application">
+                <option value="friends" {% if internship.visibility == 'friends' %}selected{% endif %}>Friends</option>
+                <option value="public" {% if internship.visibility == 'public' %}selected{% endif %}>Public</option>
+                <option value="private" {% if internship.visibility == 'private' %}selected{% endif %}>Private</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="job_type">Work Arrangement:</label>
+            <select name="job_type" id="job_type" title="Work arrangement type">
+                <option value="on-site" {% if internship.job_type == 'on-site' %}selected{% endif %}>On-site</option>
+                <option value="remote" {% if internship.job_type == 'remote' %}selected{% endif %}>Remote</option>
+                <option value="hybrid" {% if internship.job_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+            </select>
+        </div>
+
+		<!-- Next Action Section -->
+		<div class="form-group">
+			<label for="next_action">Next Action:</label>
+			<div class="form-row">
+				<div class="form-col">
+					<select name="next_action" id="next_action" title="Select the next action to take">
+						<option value="">No Action Scheduled</option>
+						<option value="follow_up" {% if internship.next_action == 'follow_up' %}selected{% endif %}>Follow Up</option>
+						<option value="interview" {% if internship.next_action == 'interview' %}selected{% endif %}>Interview</option>
+						<option value="assessment" {% if internship.next_action == 'assessment' %}selected{% endif %}>Assessment</option>
+					</select>
+				</div>
+				<div class="form-col">
+					<label for="next_action_date">Action Date:</label>
+					<input type="datetime-local" name="next_action_date" id="next_action_date" title="Date and time for the next action"
+						value="{% if internship.next_action_date %}{{ internship.next_action_date.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+				</div>
+			</div>
+		</div>
+			 <!-- Contacts Section -->
+            <div class="form-group">
+                <div class="contacts-header">
+                    <label>Contacts:</label>
+                    <button type="button" id="add-contact-btn" class="add-contact-btn">
+                        <i class="fas fa-plus"></i> Add Contact
+                    </button>
+                </div>
+                
+                <!-- Contact Form (Hidden by default) -->
+                <div id="contact-form" class="contact-form hidden">
+                    <div class="contact-form-header">
+                        <h4>Add New Contact</h4>
+                        <button type="button" id="cancel-contact" class="cancel-btn">✕</button>
+                    </div>
+                    
+                    <div class="contact-fields">
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="contact-name">Name:</label>
+                                <input type="text" id="contact-name" placeholder="Full Name">
+                            </div>
+                            <div class="form-col">
+                                <label for="contact-title">Title:</label>
+                                <input type="text" id="contact-title" placeholder="HR Manager, Recruiter, etc.">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="contact-email">Email:</label>
+                                <input type="email" id="contact-email" placeholder="contact@company.com">
+                            </div>
+                            <div class="form-col">
+                                <label for="contact-phone">Phone:</label>
+                                <input type="tel" id="contact-phone" placeholder="(555) 123-4567">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <label for="contact-linkedin">LinkedIn:</label>
+                                <input type="url" id="contact-linkedin" placeholder="https://linkedin.com/in/username">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contact-notes">Notes:</label>
+                            <textarea id="contact-notes" rows="2" placeholder="Additional notes about this contact..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-form-actions">
+                        <button type="button" id="save-contact" class="save-contact-btn">
+                            <i class="fas fa-save"></i> Save Contact
+                        </button>
+                    </div>
+                </div>
+				<!-- Contacts List -->
+                <div id="contacts-list" class="contacts-list">
+                    <p class="no-contacts">No contacts added yet.</p>
+                </div>
+            </div>
+
+			<input type="hidden" id="contacts-data" name="contacts" value="">
+			<script>
+				// Safely pass contacts data to JavaScript
+				var templateContactsData = {{ (internship.parsed_contacts or [])|tojson|safe }};
+				document.getElementById('contacts-data').value = JSON.stringify(templateContactsData);
+				console.log('Template contacts data:', templateContactsData);
+			</script>
+
+			<div class="form-group" id="submit">
+            	<button type="submit" onclick="console.log('Submit Button clicked')">Update Application</button>
+        	</div>
+		</form>
+	</main>
+
+	<div id="pop-up-back">
+		<div id="pop-up">
+			<i class="fa-solid fa-xmark" id="pop-up-cancel"></i>
+			<p id="pop-up-message">hey</p>
+			<div class="pop-up-buttons">
+				<button class="confirmation-buttons" id="yes">Yes</button>
+				<button class="confirmation-buttons" id="no">No</button>
+			</div>
+		</div>
+	</div>
+	
+	<script src="{{ url_for('static', filename="js/applications.js")}}"></script>
+</body>
+</html>

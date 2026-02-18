@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}Friends | InternIn{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/friends.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="friends-container">
+  <div class="friends-actions-bar">
+    <h1 class="page-title">Friends</h1>
+    <a class="add-friend-btn" href="{{ url_for('friends.search_users') }}">+ Add Friends</a>
+  </div>
+
+  <div class="friends-search-bar">
+    <input type="text" id="friend-search" placeholder="Search friends by name, school, or status..." autocomplete="on">
+  </div>
+
+  <div class="friends-grid">
+    <!-- Friend Card 1 - Clickable -->
+    {%if friends%}
+    {% for friend in friends %}
+      <div class="friend-card clickable-card" data-profile-url="{{ url_for('friends.friend_profile', username=friend.username) }}">
+      <div class="friend-main">
+        {% if friend.profile_picture and friend.profile_picture not in ['default.jpg', 'default.png', '', None] %}
+          <img src="{{ friend.profile_picture }}" alt="{{ friend.firstName }} {{ friend.lastName }}" class="friend-avatar">
+        {% else %}
+          <div class="friend-avatar initials">{{ friend|initials }}</div>
+        {% endif %}
+        <div class="friend-info">
+          <div class="friend-name-status">
+            <div class="friend-name">{{friend.firstName}} {{friend.lastName}}</div>
+          </div>
+          <div class="friend-school">{{friend.school}}</div>
+        </div>
+      </div>
+      <hr class="card-separator">
+      <div class="friend-stats-row">
+        <div class="stat-block">
+          <div class="stat-number">{{ friend.internships|length }}</div>
+          <div class="stat-label">Applications</div>
+        </div>
+        <div class="vertical-separator"></div>
+        <div class="stat-block">
+          <div class="stat-number">{{ interview_counts[friend.id] }}</div>
+          <div class="stat-label">Interviews</div>
+        </div>
+        <div class="vertical-separator"></div>
+        <div class="stat-block">
+          <div class="stat-number">{{ offer_counts[friend.id] }}</div>
+          <div class="stat-label">Offers</div>
+        </div>
+      </div>
+      <div class="profile-btn-wrapper">
+        <span class="profile-btn">Click to View Profile</span>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+      <div class="no-friends">
+        <h2>It's pretty lonely in here</h2>
+        <p>Don't Miss Out. Add Friends Now! ⬇️</p>
+        <a href="{{ url_for('friends.search_users') }}" class="add-friend-btn-main">Find Friends</a>
+      </div>
+    {%endif%}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('friend-search').addEventListener('input', function(e) {
+    let filter = e.target.value.toLowerCase();
+    document.querySelectorAll('.friend-card').forEach(function(card) {
+      let text = card.textContent.toLowerCase();
+      card.style.display = text.includes(filter) ? '' : 'none';
+    });
+  });
+
+  // Make clickable friend cards navigate to profile
+  document.querySelectorAll('.clickable-card').forEach(function(card) {
+    card.addEventListener('click', function(e) {
+      // Don't trigger if clicking on a link or button
+      if (e.target.tagName.toLowerCase() === 'a' || e.target.tagName.toLowerCase() === 'button') {
+        return;
+      }
+      const profileUrl = this.getAttribute('data-profile-url');
+      if (profileUrl) {
+        window.location.href = profileUrl;
+      }
+    });
+  });
+</script>
+{% endblock %}

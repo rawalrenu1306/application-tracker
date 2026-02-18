@@ -1,0 +1,211 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ user.firstName }} {{ user.lastName }} - Profile{% endblock %}
+
+{% block extra_css %} 
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/friend_profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+
+    <!-- Cover Section -->
+    <div class="cover-section">
+        <div class="back-button">
+            <a href="javascript:void(0)" onclick="goBackToLastPage()" title="Go back to previous page">
+                <i class="fas fa-arrow-left"></i>
+            </a> 
+        </div>
+        <div class="options">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </div>
+    </div>
+
+
+    <!-- Profile Header -->
+    <div class="banner"></div>
+    <div class="profile-header">
+        <div class="profile-info">
+            <div class="profile-picture">
+                {% if user.profile_picture and user.profile_picture != 'default.jpg' %}
+                    <img src="{{ user.profile_picture }}" 
+                        alt="Profile Picture" class="friend-profile-img">
+                {% else %}
+                    <div class="profile-initials">{{ user | initials }}</div>  
+                {% endif %}
+            </div>
+
+            <div class="profile-details">
+                <h1 class="profile-name">{{ user.firstName }} {{ user.lastName }}</h1>
+
+                <div class="school-info">
+                    <div id="school">School: {{ user.school }}</div>
+                    <div id="year">Class: {{ user.year }}</div>
+                    <div id="major">Major: {{ user.major }}</div>
+
+                </div>
+
+                <div class="social-links">
+                    {% if user.parsed_social_media %}
+                        {% for social_link in user.parsed_social_media %}
+                            <a href="{{ social_link.url }}" class="social-link" target="_blank" rel="noopener noreferrer">
+                                <i class="{{ social_link.platform|social_icon }}"></i>
+                                <span>{{ social_link.platform }}</span>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p>No Social Media Added</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bio Section -->
+    <div class="bio">
+        <h3>Bio:</h3>
+        <div class="bio-content">
+            {% if user.bio %}
+                <p>{{ user.bio }}</p>
+            {% else %}
+                <p>Nothing To See Here...</p>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Applications Section -->
+    <div class="applications-wrapper">
+        <div class="profile-section">
+            <h2>Friend's Applications</h2>
+        </div>
+
+        <div class="applications-search-bar">
+            <input type="text" id="application-search" placeholder="Search applications..." autocomplete="off">
+        </div>
+
+        {% if internships %}
+        <div class="applications-grid">
+            {% for internship in internships %}
+            <div class="application-card" onclick="window.location.href='{{ url_for('applications.friend_application_details', username=user.username, internship_id=internship.id) }}'" style="cursor: pointer;">
+                <div class="application-status">
+                    <span class="status-{{ internship.application_status }}">
+                        {{ internship.application_status.title() }}
+                    </span>
+
+                </div>
+
+                <div class="application-header">
+                    <p class="company-name">{{ internship.company_name }}</p>
+                    <p class="position">{{ internship.job_name }}</p>
+                    {% if internship.location %}
+                    <p class="location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        {{ internship.location }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="application-details">
+                    {% if internship.applied_date %}
+                    <div class="app-detail-item-1">
+                        <i class="fas fa-calendar"></i>
+                        <span>applied: {{ internship.applied_date.strftime('%B %d, %Y') }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="addApplication">
+                        <a href="{{ url_for('applications.copy_application', internship_id=internship.id) }}" class="add-to-applications-link">Add to My Applications</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-applications">
+            <h2>No applications yet</h2>
+            <p>User hasn't applied to anything yet!</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+    function goBackToLastPage() {
+        if (window.history.length > 1 && document.referrer) {
+            const referrer = new URL(document.referrer);
+            const currentHost = window.location.host;
+
+            if (referrer.host === currentHost) {
+                window.history.back();
+                return;
+            }
+        }
+
+        if (document.referrer && document.referrer.includes('/friends')) {
+            window.location.href = '/friends';
+        } else {
+            window.location.href = '/home';
+        }
+    }
+
+    // Search functionality for applications
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('application-search');
+        const applicationCards = document.querySelectorAll('.application-card');
+        
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                applicationCards.forEach(card => {
+                    const companyName = card.querySelector('.company-name')?.textContent.toLowerCase() || '';
+                    const position = card.querySelector('.position')?.textContent.toLowerCase() || '';
+                    const location = card.querySelector('.location')?.textContent.toLowerCase() || '';
+                    const status = card.querySelector('.application-status span')?.textContent.toLowerCase() || '';
+                    
+                    // Check if search term matches any of the fields
+                    const matches = companyName.includes(searchTerm) || 
+                                   position.includes(searchTerm) || 
+                                   location.includes(searchTerm) || 
+                                   status.includes(searchTerm);
+                    
+                    if (matches || searchTerm === '') {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                // Show/hide "no results" message
+                const visibleCards = document.querySelectorAll('.application-card[style="display: block"], .application-card:not([style*="display: none"])');
+                const noResultsMessage = document.getElementById('no-search-results');
+                
+                if (visibleCards.length === 0 && searchTerm !== '') {
+                    if (!noResultsMessage) {
+                        const noResults = document.createElement('div');
+                        noResults.id = 'no-search-results';
+                        noResults.className = 'no-applications';
+                        noResults.innerHTML = `
+                            <h2>No applications found</h2>
+                            <p>Try searching with different keywords.</p>
+                        `;
+                        document.querySelector('.applications-grid').after(noResults);
+                    }
+                } else if (noResultsMessage) {
+                    noResultsMessage.remove();
+                }
+            });
+            
+            // Clear search on escape key
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    this.value = '';
+                    this.dispatchEvent(new Event('input'));
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}
